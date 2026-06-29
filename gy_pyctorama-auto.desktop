@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Auto Pictorama Monitor
+Comment=Service d'arrière plan qui lance automatiquement le pictorama GTK4 après une période d'inactivité
+Exec=gy_pyctorama --fullscreen --autorun --ecomode --ecolock
+Icon=preferences-desktop-screensaver
+Terminal=false
+Hidden=false
+NoDisplay=false
+X-GNOME-Autostart-enabled=true
+Categories=Utility;
+# Important : doit correspondre à l'application_id dans le code Python
+StartupWMClass=org.gy.Pyctorama

@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Pyctorama
+Comment=Diaporama évolué conçu et réalisé avec Mistral.ai et l'aide de Claude.ai
+Keywords=album;gallery;image;images;photo;photographs;photos;picture;pictures;photography;slideshow;diaporama;
+Exec=gy_pyctorama
+Icon=gy-Pyctorama.png
+Terminal=false
+Hidden=false
+NoDisplay=false
+X-GNOME-Autostart-enabled=true
+Categories=GNOME;GTK;Photography;Utility;Diaporama;
+StartupNotify=true
+# Important : doit correspondre à l'application_id dans le code Python
+StartupWMClass=org.gy.Pyctorama

@@ -1,0 +1,4 @@
+#!/usr/bin/env python3
+from gy_pyctorama.main import main
+print(">>>>>>>>   Lancement du diaporama au standard Linux   <<<<<<<<")
+main()
