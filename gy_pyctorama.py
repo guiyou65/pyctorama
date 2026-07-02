@@ -4,6 +4,8 @@ Diaporama Adwaita/GTK4 - Application de diaporama d'images avec métadonnées, p
 Compatible Wayland / Ubuntu
 Créé par Claude.ai et Mistral.ai et TLG
 
+V2 avec prise en compte d'une liste de mots-clef pour une sélection d'images à afficher
+
 Usage:
     ./gy_pyctorama.py                # Lancement normal
     ./gy_pyctorama.py --autorun      # Lancement auto en plein écran + lecture
@@ -281,7 +283,7 @@ class ImageMetadata:
 
 
 class OptionsDialog(Gtk.Window):
-    def __init__(self, parent, current_directory, current_duration, show_metadata, shuffle_images, ecomode_delay):
+    def __init__(self, parent, current_directory, current_duration, show_metadata, shuffle_images, keywords_list, ecomode_delay):
         super().__init__(title="Options", transient_for=parent, modal=True)
         self.set_default_size(400, 250)
         # Forcer le thème sombre
@@ -334,6 +336,14 @@ class OptionsDialog(Gtk.Window):
         self.shuffle_check = Gtk.CheckButton(label="Affichage aléatoire")
         self.shuffle_check.set_active(shuffle_images)
         self.box.append(self.shuffle_check)
+        
+        # Sélection de Mots-Clef
+        self.keywords_label = Gtk.Label(label="Sélection de mots-clef séparés par des virgules :")
+        self.box.append(self.keywords_label)
+        self.keywords_box = Gtk.Entry()
+        self.keywords_box.set_text(str(keywords_list))
+        self.keywords_box.set_size_request(100, -1)
+        self.box.append(self.keywords_box)
         
         # Délai avant déclenchement de l'ecomode
         self.delay_label = Gtk.Label(label="Durée avant ecomode (secondes) :")
@@ -395,8 +405,10 @@ class OptionsDialog(Gtk.Window):
             "duration": self.duration_spin.get_value(),
             "show_metadata": self.metadata_check.get_active(),
             "shuffle_images": self.shuffle_check.get_active(),
+            "keywords_list": self.keywords_box.get_text(),
             "ecomode_delay": float(self.delay_box.get_text())
         }
+        debug_print(f"Liste des options : {self.result}")
         self.close()
 
 
@@ -704,6 +716,7 @@ class DiaporamaWindow(Adw.ApplicationWindow):
             "show_metadata": True,
             "shuffle_images": False,
             "last_image_path": None,
+            "keywords_list": [],
             "ecomode_delay": 180
         }
         # Si le fichier existe, le charger
@@ -756,6 +769,7 @@ class DiaporamaWindow(Adw.ApplicationWindow):
             self.config["display_duration"],
             self.config["show_metadata"],
             self.config["shuffle_images"],
+            self.config["keywords_list"],
             self.config["ecomode_delay"]
         )
         dialog.connect("close-request", self.on_options_dialog_closed)
@@ -769,6 +783,7 @@ class DiaporamaWindow(Adw.ApplicationWindow):
             self.config["display_duration"] = result["duration"]
             self.config["show_metadata"] = result["show_metadata"]
             self.config["shuffle_images"] = result["shuffle_images"]
+            self.config["keywords_list"] = result["keywords_list"]
             self.config["ecomode_delay"] = result["ecomode_delay"]
             # Sauvegarder la configuration
             self.save_config()
@@ -809,13 +824,19 @@ class DiaporamaWindow(Adw.ApplicationWindow):
 
     def show_image(self, index):
         """Affiche l'image à l'index donné et ses métadonnées."""
+        selected_tags = [x.strip() for x in self.config["keywords_list"].split(",")]
+        #selected_tags = []
         debug_print(f"Show_image Index : {self.current_index}/{len(self.image_paths)}")
-        if 0 <= index < len(self.image_paths):
+        while 0 <= index < len(self.image_paths):
             self.current_index = index
             self.current_image = self.image_paths[index]
             debug_print(f">>>>>> {self.current_image} <<<<<<")
             # Extraire les métadonnées EXIF    
             metadata = ImageMetadata.get_exif_data(self.current_image)
+            # vérifier la condition sur les tags
+            if not set(selected_tags).issubset(set(metadata["tags"])):
+                index = index + 1
+                continue
             # Corriger l'orientation de l'image si necessaire
             corrected_path = ImageMetadata.correct_orientation(self.current_image,metadata["orientation"], self.temp_dir.name)            
             # Changer l'image affichée
@@ -842,7 +863,7 @@ class DiaporamaWindow(Adw.ApplicationWindow):
                 self.metadata_labels["Keywords"].set_label(f"🏷 {tags_str}")
             else:
                 self.metadata_labels["Keywords"].set_label("🏷")
-               
+            break
             
     def next_image(self, _=None):
         """Affiche l'image suivante."""
