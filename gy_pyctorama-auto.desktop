@@ -2,7 +2,7 @@
 Type=Application
 Name=Auto Pictorama Monitor
 Comment=Service d'arrière plan qui lance automatiquement le pictorama GTK4 après une période d'inactivité
-Exec=gy_pyctorama --fullscreen --autorun --ecomode --ecolock
+Exec=gy_pyctorama --fullscreen --autorun --ecomode
 Icon=preferences-desktop-screensaver
 Terminal=false
 Hidden=false

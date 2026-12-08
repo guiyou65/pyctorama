@@ -136,11 +136,11 @@ def build_menu() -> Gtk.Menu:
     menu.append(item_titre)
     menu.append(Gtk.SeparatorMenuItem())
     
-    item_fullscreen = Gtk.MenuItem(label="Bascule Plein Ecran (F11)")
+    item_fullscreen = Gtk.MenuItem(label="Bascule Plein Ecran")
     item_fullscreen.connect("activate", on_toggle_fullscreen)
     menu.append(item_fullscreen)
     
-    item_ecomode = Gtk.MenuItem(label="Bascule Mode Eco (F12)")
+    item_ecomode = Gtk.MenuItem(label="Bascule Mode Eco")
     item_ecomode.connect("activate", on_toggle_ecomode)
     menu.append(item_ecomode)
 
@@ -152,7 +152,7 @@ def build_menu() -> Gtk.Menu:
 
     menu.append(Gtk.SeparatorMenuItem())
         
-    item_hello = Gtk.MenuItem(label="Aide")
+    item_hello = Gtk.MenuItem(label="Say Hello")
     item_hello.connect("activate", on_say_hello)
     menu.append(item_hello)
     

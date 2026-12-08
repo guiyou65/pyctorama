@@ -4,15 +4,12 @@ Diaporama Adwaita/GTK4 - Application de diaporama d'images avec métadonnées, p
 Compatible Wayland / Ubuntu
 Créé par Claude.ai et Mistral.ai et TLG
 
-V2 avec prise en compte d'une liste de mots-clef pour une sélection d'images à afficher
-
 Usage:
     ./gy_pyctorama.py                # Lancement normal
     ./gy_pyctorama.py --autorun      # Lancement auto en plein écran + lecture
     ./gy_pyctorama.py --debug        # Active les messages de debug
     ./gy_pyctorama.py --fullscreen   # Démarre plein écran sur l'écran annexe (s'il existe)
     ./gy_pyctorama.py --ecomode      # Démarre en mode économiseur
-    ./gy_pyctorama.py --ecolock      # Verrouille l'écran à la reprise de l'activité de l'économiseur
     
     Arrêt par le bouton fermer (X) de la fenêtre principale ou l'option Quitter de l'indicateur.
     (Arrêt forcé par pkill -f "gy_pyctorama") 
@@ -283,7 +280,7 @@ class ImageMetadata:
 
 
 class OptionsDialog(Gtk.Window):
-    def __init__(self, parent, current_directory, current_duration, show_metadata, shuffle_images, keywords_list, ecomode_delay):
+    def __init__(self, parent, current_directory, current_duration, show_metadata, shuffle_images, ecomode_delay):
         super().__init__(title="Options", transient_for=parent, modal=True)
         self.set_default_size(400, 250)
         # Forcer le thème sombre
@@ -336,14 +333,6 @@ class OptionsDialog(Gtk.Window):
         self.shuffle_check = Gtk.CheckButton(label="Affichage aléatoire")
         self.shuffle_check.set_active(shuffle_images)
         self.box.append(self.shuffle_check)
-        
-        # Sélection de Mots-Clef
-        self.keywords_label = Gtk.Label(label="Sélection de mots-clef séparés par des virgules :")
-        self.box.append(self.keywords_label)
-        self.keywords_box = Gtk.Entry()
-        self.keywords_box.set_text(str(keywords_list))
-        self.keywords_box.set_size_request(100, -1)
-        self.box.append(self.keywords_box)
         
         # Délai avant déclenchement de l'ecomode
         self.delay_label = Gtk.Label(label="Durée avant ecomode (secondes) :")
@@ -405,15 +394,13 @@ class OptionsDialog(Gtk.Window):
             "duration": self.duration_spin.get_value(),
             "show_metadata": self.metadata_check.get_active(),
             "shuffle_images": self.shuffle_check.get_active(),
-            "keywords_list": self.keywords_box.get_text(),
             "ecomode_delay": float(self.delay_box.get_text())
         }
-        debug_print(f"Liste des options : {self.result}")
         self.close()
 
 
 class DiaporamaWindow(Adw.ApplicationWindow):
-    def __init__(self, application, autorun=False, start_fullscreen=False, go_ecomode=False, ecolock=False, *args, **kwargs):
+    def __init__(self, application, autorun=False, start_fullscreen=False, go_ecomode=False, *args, **kwargs):
         super().__init__(application=application, *args, **kwargs)
         self.set_title("===  Pyctorama  ===")
         self.set_default_size(800, 600)
@@ -441,7 +428,7 @@ class DiaporamaWindow(Adw.ApplicationWindow):
         self.is_ecomode_timer = None
         self.is_ecomode = False
         # vérification de l'activité toutes les 5 secondes
-        self.is_ecomode_tak = 2
+        self.is_ecomode_tak = 5
         self.last_idle_time = 9999 
 
         # Nom du script déduit du nom de l'application'
@@ -463,11 +450,10 @@ class DiaporamaWindow(Adw.ApplicationWindow):
         # Chargement des variables de configuration
         self.load_config()
          
-        # Arguments --autorun et --fullscreen et --ecolock
+        # Arguments --autorun et --fullscreen --debug
         self.autorun = autorun
         self.start_fullscreen = start_fullscreen
         self.go_ecomode = go_ecomode
-        self.ecolock = ecolock 
         
         # Installer les fenêtres
         self.setup_wins()
@@ -716,7 +702,6 @@ class DiaporamaWindow(Adw.ApplicationWindow):
             "show_metadata": True,
             "shuffle_images": False,
             "last_image_path": None,
-            "keywords_list": [],
             "ecomode_delay": 180
         }
         # Si le fichier existe, le charger
@@ -769,7 +754,6 @@ class DiaporamaWindow(Adw.ApplicationWindow):
             self.config["display_duration"],
             self.config["show_metadata"],
             self.config["shuffle_images"],
-            self.config["keywords_list"],
             self.config["ecomode_delay"]
         )
         dialog.connect("close-request", self.on_options_dialog_closed)
@@ -783,7 +767,6 @@ class DiaporamaWindow(Adw.ApplicationWindow):
             self.config["display_duration"] = result["duration"]
             self.config["show_metadata"] = result["show_metadata"]
             self.config["shuffle_images"] = result["shuffle_images"]
-            self.config["keywords_list"] = result["keywords_list"]
             self.config["ecomode_delay"] = result["ecomode_delay"]
             # Sauvegarder la configuration
             self.save_config()
@@ -824,19 +807,13 @@ class DiaporamaWindow(Adw.ApplicationWindow):
 
     def show_image(self, index):
         """Affiche l'image à l'index donné et ses métadonnées."""
-        selected_tags = [x.strip() for x in self.config["keywords_list"].split(",")]
-        #selected_tags = []
         debug_print(f"Show_image Index : {self.current_index}/{len(self.image_paths)}")
-        while 0 <= index < len(self.image_paths):
+        if 0 <= index < len(self.image_paths):
             self.current_index = index
             self.current_image = self.image_paths[index]
             debug_print(f">>>>>> {self.current_image} <<<<<<")
             # Extraire les métadonnées EXIF    
             metadata = ImageMetadata.get_exif_data(self.current_image)
-            # vérifier la condition sur les tags
-            if not set(selected_tags).issubset(set(metadata["tags"])):
-                index = index + 1
-                continue
             # Corriger l'orientation de l'image si necessaire
             corrected_path = ImageMetadata.correct_orientation(self.current_image,metadata["orientation"], self.temp_dir.name)            
             # Changer l'image affichée
@@ -863,7 +840,7 @@ class DiaporamaWindow(Adw.ApplicationWindow):
                 self.metadata_labels["Keywords"].set_label(f"🏷 {tags_str}")
             else:
                 self.metadata_labels["Keywords"].set_label("🏷")
-            break
+               
             
     def next_image(self, _=None):
         """Affiche l'image suivante."""
@@ -996,17 +973,12 @@ class DiaporamaWindow(Adw.ApplicationWindow):
     def ecomode_loop(self):
         """Boucle principale de surveillance de l'activité"""
         current_idle_time = get_idle_seconds()
-        debug_print(f"last_idle : {self.last_idle_time} - current_idle : {current_idle_time}")
         if current_idle_time is not None:
             # Détecte si l'utilisateur est revenu (idle time a diminué)
             if self.last_idle_time is not None and current_idle_time <= self.last_idle_time:
                 debug_print(f"Temps inactif en diminution: {current_idle_time}s, activité en cours")
                 if self.is_visible():
-                    if self.ecolock and self.last_idle_time != 9999:
-                        debug_print(f"--ecolock {self.ecolock} - Verrouillage de la session")
-                        subprocess.run(["loginctl", "lock-session"])
                     self.go_invisible()
-                    
             else:
                 # Surveillance du temps inactif pour lancement de l'Eco si dépassé
                 debug_print(f"Temps inactif en progression: {current_idle_time}s")
@@ -1117,17 +1089,16 @@ class DiaporamaWindow(Adw.ApplicationWindow):
     
 
 class DiaporamaApp(Adw.Application):
-    def __init__(self, autorun=False, fullscreen=False, ecomode=False, ecolock=False ):
+    def __init__(self, autorun=False, fullscreen=False, ecomode=False):
         super().__init__(application_id="org.gy.Pyctorama")
         self.autorun = autorun
         self.start_fullscreen = fullscreen
         self.go_ecomode = ecomode
-        self.ecolock = ecolock
         self._indicator_proc = None
         self.win = None 
 
     def do_activate(self):
-        self.win = DiaporamaWindow(application=self, autorun=self.autorun, start_fullscreen=self.start_fullscreen, go_ecomode=self.go_ecomode, ecolock=self.ecolock)
+        self.win = DiaporamaWindow(application=self, autorun=self.autorun, start_fullscreen=self.start_fullscreen, go_ecomode=self.go_ecomode)
         self.win.present()
         self._launch_indicator()
         
@@ -1245,14 +1216,13 @@ def main():
     parser.add_argument("--fullscreen", action="store_true", help="Lancer en plein écran")
     parser.add_argument("--debug", action="store_true", help="Lancer en mode debugage")
     parser.add_argument("--ecomode", action="store_true", help="Lancer en mode économiseur")
-    parser.add_argument("--ecolock", action="store_true", help="Verrouiler l'écran lors de la réactivation")
 
     args, _ = parser.parse_known_args()
 
     if args.debug:
         DEBUG_MODE = args.debug
         
-    app = DiaporamaApp(autorun=args.autorun, fullscreen=args.fullscreen, ecomode=args.ecomode, ecolock=args.ecolock)
+    app = DiaporamaApp(autorun=args.autorun, fullscreen=args.fullscreen, ecomode=args.ecomode)
 
     app.run(None)
     
