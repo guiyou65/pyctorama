@@ -5,5 +5,21 @@ main features :
 . Give a keywords list to select only pictures that have these keywords in the keywords metadata of the picture
 . select diaporama or screensaver mode : define the presentation delay,and the delay before running
 
+Installation avec Ubuntu :
+1) Télécharger les fichiers dans un répertoire
+2) Ouvrir un terminal dans ce répertoire
+3) Rendre exécutable le script d'installation : chmod +x gy_pyctorama_installation.sh
+4) Exécuter : ./gy_pyctorama_installation.sh
 
+Usage:
+    ./gy_pyctorama.py                # Lancement normal
+    ./gy_pyctorama.py --autorun      # Lancement auto en plein écran + lecture
+    ./gy_pyctorama.py --debug        # Active les messages de debug
+    ./gy_pyctorama.py --fullscreen   # Démarre plein écran sur l'écran annexe (s'il existe)
+    ./gy_pyctorama.py --ecomode      # Démarre en mode économiseur
+    ./gy_pyctorama.py --ecolock      # Verrouille l'écran à la reprise de l'activité de l'économiseur
 
+    Toutes les options sont cumulables
+    
+    Arrêt par le bouton fermer (X) de la fenêtre principale ou l'option Quitter de l'indicateur.
+    (Arrêt forcé par pkill -f "gy_pyctorama") 
