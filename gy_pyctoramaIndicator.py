@@ -152,7 +152,7 @@ def build_menu() -> Gtk.Menu:
 
     menu.append(Gtk.SeparatorMenuItem())
         
-    item_hello = Gtk.MenuItem(label="Say Hello")
+    item_hello = Gtk.MenuItem(label="Aide")
     item_hello.connect("activate", on_say_hello)
     menu.append(item_hello)
     
