@@ -58,7 +58,7 @@ sudo mkdir -pv /usr/local/lib/python${version_python}/dist-packages/gy_pyctorama
 mkdir -pv ~/.local/bin
 
 # 2. Copier les fichiers dans le package python
-sudo cp -v gy_pyctorama.py /usr/local/lib/python${version_python}/dist-packages/gy_pyctorama/main.py
+sudo cp -v gy_pyctorama_main.py /usr/local/lib/python${version_python}/dist-packages/gy_pyctorama/main.py
 sudo cp -v gy_pyctoramaIndicator.py /usr/local/lib/python${version_python}/dist-packages/gy_pyctorama/
 
 # 3. Créer le __init__.py vide
