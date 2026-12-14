@@ -424,11 +424,11 @@ class OptionsDialog(Gtk.Window):
     def on_ok_clicked(self, button):
         self.result = {
             "directory": self.directory_entry.get_text(),
-            "duration": self.duration_spin.get_value(),
+            "duration": max(3,self.duration_spin.get_value()),
             "show_metadata": self.metadata_check.get_active(),
             "shuffle_images": self.shuffle_check.get_active(),
             "keywords_list": vers_liste(self.keywords_box.get_text()),
-            "ecomode_delay": float(self.delay_box.get_text())
+            "ecomode_delay": max(15,float(self.delay_box.get_text()))
         }
         debug_print(f"Liste des options : {self.result}")
         self.close()
