@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Installation de gy_pyctorama pour Fedora (dnf)
-# Les fichiers de l'application doivent se trouver à côté de ce script.
+# Les fichiers de l'application doivent se trouver à côté de ce script dans un même répertoire.
 #
 set -Eeuo pipefail
 
