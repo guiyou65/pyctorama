@@ -20,9 +20,10 @@ Installation avec Ubuntu :
     ./gy_pyctorama.py --fullscreen   # Démarre plein écran sur l'écran annexe (s'il existe)
     ./gy_pyctorama.py --ecomode      # Démarre en mode économiseur
     ./gy_pyctorama.py --ecolock      # Verrouille l'écran à la reprise de l'activité de l'économiseur
+    ./gy_pyctorama.py --numview      # Affiche le numéro d'index des images
 </code)
     Toutes les options sont cumulables :
-    ./gy_pyctorama.py --autorun --fullscreen --ecomode --ecolock
+    ./gy_pyctorama.py --autorun --fullscreen --ecomode --ecolock --numview
     
     Arrêt par le bouton fermer (X) de la fenêtre principale ou l'option Quitter de l'indicateur.
     (Arrêt forcé par pkill -f "gy_pyctorama") 
